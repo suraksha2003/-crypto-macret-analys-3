@@ -1,0 +1,54 @@
+# Generate realistic OHLCV candle data for BTC
+import numpy as np
+import json
+
+np.random.seed(42)
+
+# Generate 500 candles for BTC (simulating 1H timeframe)
+base_price = 67200
+n_candles = 500
+
+opens = [base_price]
+highs = []
+lows = []
+closes = []
+volumes = []
+
+for i in range(n_candles):
+    volatility = np.random.normal(0, 150)
+    close = opens[-1] + volatility
+    high = max(opens[-1], close) + abs(np.random.normal(0, 80))
+    low = min(opens[-1], close) - abs(np.random.normal(0, 80))
+    volume = np.random.randint(500000000, 2000000000)
+    
+    opens.append(close)
+    highs.append(high)
+    lows.append(low)
+    closes.append(close)
+    volumes.append(volume)
+
+opens = opens[:-1]
+
+# Create timestamped data
+candles = []
+from datetime import datetime, timedelta
+start_time = datetime(2026, 7, 1, 0, 0)
+
+for i in range(n_candles):
+    time = start_time + timedelta(hours=i)
+    candles.append({
+        "time": int(time.timestamp()),
+        "open": round(opens[i], 2),
+        "high": round(highs[i], 2),
+        "low": round(lows[i], 2),
+        "close": round(closes[i], 2),
+        "volume": volumes[i]
+    })
+
+# Save candle data
+with open('/mnt/agents/output/btc_candles.json', 'w') as f:
+    json.dump(candles, f)
+
+print(f"Generated {len(candles)} candles")
+print(f"First candle: {candles[0]}")
+print(f"Last candle: {candles[-1]}")
